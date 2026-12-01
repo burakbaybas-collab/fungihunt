@@ -277,6 +277,13 @@ const SP=[
 {id:'kortin',n:'Dağ kortinariusu',l:'Cortinarius orellanus',ed:0,dead:1,cap:'convex',cc:'#b85a24',under:'gills',uc:'#a85a2a',st:'#c98a4a',f:'Turuncu-pas şapka, pas rengi lameller, halka yok. Böbrekleri yıkar, ölümcül.',hid:'Spor izi pas kahvesi; belirtiler günler sonra çıkar.'}
 ];
 const BY=Object.fromEntries(SP.map(s=>[s.id,s]));
+
+/* Türkçe adlar ve yenebilirlik FungiLens ile aynı (mantarliyasam.com) */
+const FL_AD={"cayir": "Çayır Mantarı", "sariya": "Sararan Çayır Mantarı", "koygoc": "Köygöçüren Mantarı", "yumurta": "İmparator Mantarı", "sinek": "Sinek Mantarı", "semsiye": "Dedekülahı Mantarı", "lepiota": "Ölümcül Pullu Mantar", "corek": "Hakiki Çörek Mantarı", "seytan": "Şeytan Bolet", "horoz": "Kazayağı Mantarı", "zeytin": "Ağulu Mantar", "kanlica": "Kanlıca Mantarı", "tuylu": "Tüylüsütlüce Mantarı", "kuzu": "Altın Kuzu Göbeği Mantarı", "yalancik": "Kuzugöbeği Ebesi Mantarı", "istiridye": "İstiridye Mantarı", "murekkep": "Pösteki Mantarı", "kukurt": "Kükürt Öbeği Mantarı", "beyazkoy": "Ölüm Meleği Mantarı", "panter": "Panter Mantarı", "perihalka": "Mıhbaşı Mantarı", "beyazhuni": "Fildişi Huni Mantarı", "kurt": "Puf Mantarı", "toptop": "Sarıfoslak Mantarı", "trufl": "Yazlık Siyah Trüf Mantarı", "kirpi": "Beyaz Sığır Dili Mantarı", "borazan": "Borazan Mantarı", "tavuk": "Kükürt Mantarı", "biftek": "Biftek Mantarı", "bal": "Bal Mantarı", "galerina": "Cenaze Çanı Mantarı", "emetika": "Ağulu Kirmit Mantarı", "yesilrus": "Küflü Mantar", "caksir": "Diken Mantarı", "tereyag": "Sünger Mantarı", "kivrik": "Zehirli Pax Mantarı", "kortin": "Öldüren Örümcek Mantarı"};
+const FL_ETIKET={"semsiye": "caut", "kuzu": "caut", "murekkep": "caut", "kurt": "caut", "tavuk": "caut", "bal": "caut", "tereyag": "caut"};
+Object.entries(FL_AD).forEach(([k,v])=>{if(BY[k])BY[k].n=v});
+Object.entries(FL_ETIKET).forEach(([k,v])=>{if(BY[k])BY[k][v]=1});
+const durum=s=>s.med?'Yenmez (tıbbi)':s.caut?'Dikkatle yenir':s.ed?'Yenir':s.dead?'Ölümcül':'Zehirli';
 const FOR=[
 {id:'cayir',n:'Çayır ve meşelik',cost:0,g1:'#4a7a3a',g2:'#2f5528',tr:'#4b3626',sp:['cayir','sariya','koygoc','beyazkoy','yumurta','sinek','panter','semsiye','lepiota','murekkep','perihalka','beyazhuni','kurt','toptop']},
 {id:'cam',n:'Çam ormanı',cost:120,g1:'#3a5f36',g2:'#203d24',tr:'#5a3b28',sp:['kanlica','tuylu','horoz','zeytin','kortin','corek','seytan','sinek','tereyag','kivrik','kirpi','emetika','yesilrus']},
@@ -699,7 +706,7 @@ function openInfo(s){
   const third=s.cap==='morel'||s.cap==='brain'||s.cap==='puff'?'Boyuna kesit':'Alttan';
   $('shViews').innerHTML=`<figure>${svg(topv(s))}Üstten</figure><figure>${svg(side(s))}Yandan</figure><figure>${svg(botv(s))}${third}</figure>`;
   const U={gills:'Lameller',pores:'Gözenekler (sünger gibi)',ridges:'Sapa inen kırışık sırtlar',none:'Petek / kıvrımlı yapı',spines:'Dikenler (lamel yok)',smooth:'Pürüzsüz, hafif kırışık',ball:'Yok, kapalı top'};
-  const obs=[['Durum',s.ed?'Yenir':s.dead?'Ölümcül':'Zehirli'],['Latince',`<i>${s.l}</i>`],['Alt yüzey',U[s.under]],['Halka',s.ring?'Var':'Yok'],['Taban kesesi',s.volva?'Var':'Yok'],['Yetiştiği yer',s.wood?'Odun / ağaç üstü':'Toprak'],['Büyüme',s.cluster?'Demet hâlinde':'Tek tek'],['Boy',s.small?'Küçük':s.fat||s.big?'İri':'Orta']];
+  const obs=[['Durum',durum(s)],['Latince',`<i>${s.l}</i>`],['Alt yüzey',U[s.under]],['Halka',s.ring?'Var':'Yok'],['Taban kesesi',s.volva?'Var':'Yok'],['Yetiştiği yer',s.wood?'Odun / ağaç üstü':'Toprak'],['Büyüme',s.cluster?'Demet hâlinde':'Tek tek'],['Boy',s.small?'Küçük':s.fat||s.big?'İri':'Orta']];
   $('shObs').innerHTML=obs.map(o=>`<li><span>${o[0]}</span>${o[1]}</li>`).join('');
   const h=$('shHint');h.className='hint';h.innerHTML=`${s.f}<br><b>İpucu:</b> ${s.hid}`;
   $('dim').classList.add('on');$('sheet').classList.add('on');$('bClose').focus();
@@ -762,7 +769,7 @@ function shopR(){
 function albumR(){
   const n=SP.filter(s=>S.album[s.id]).length;
   $('albumBody').innerHTML=`<h2 style="margin:0">Mantar albümü</h2><p class="sub">${n} / ${SP.length} tür tanındı. Topladığın ya da kaçtığın türler eklenir. Üç açıdan incelemek için karta dokun.</p>
-  <div class="album">${SP.map(s=>{const a=S.album[s.id];return a?`<div class="card" data-id="${s.id}" role="button" tabindex="0" style="cursor:pointer">${svg(side(s))}<b>${s.n}</b><i>${s.l}</i><br><span class="tag ${s.ed?'e':'p'}">${s.ed?'Yenir':s.dead?'Ölümcül':'Zehirli'}</span><div>${s.f}</div></div>`:`<div class="card unk">${svg('<text x="50" y="62" text-anchor="middle" font-size="40" fill="#4d6b54">?</text>')}<b>Henüz bulunmadı</b></div>`}).join('')}</div>
+  <div class="album">${SP.map(s=>{const a=S.album[s.id];return a?`<div class="card" data-id="${s.id}" role="button" tabindex="0" style="cursor:pointer">${svg(side(s))}<b>${s.n}</b><i>${s.l}</i><br><span class="tag ${s.ed?'e':'p'}">${durum(s)}</span><div>${s.f}</div></div>`:`<div class="card unk">${svg('<text x="50" y="62" text-anchor="middle" font-size="40" fill="#4d6b54">?</text>')}<b>Henüz bulunmadı</b></div>`}).join('')}</div>
   <div class="row" style="margin-top:16px"><button class="ghost" id="aBack">Ana menü</button></div>`;
   $('aBack').onclick=()=>{menu();show('menu')};
   $('albumBody').querySelectorAll('[data-id]').forEach(c=>c.onclick=()=>openInfo(BY[c.dataset.id]));

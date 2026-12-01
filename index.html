@@ -222,6 +222,13 @@ const NEW=[
 NEW.push({id:'grimurekkep',n:'Gri mürekkep mantarı',l:'Coprinopsis atramentaria',ed:0,f:'Gri-kahve çan şapka, kenarı siyah mürekkebe dönüşür. Alkolle birlikte yenirse ağır zehirlenme yapar.'});
 NEW.forEach(x=>BY[x.id]=x);
 Object.entries({"beyazhuni": "Fildişi Huni Mantarı", "beyazkoy": "Ölüm Meleği Mantarı", "kortin": "Öldüren Örümcek Mantarı", "grimurekkep": "Mürekkepli Mantar", "galerina": "Cenaze Çanı Mantarı", "kivrik": "Zehirli Pax Mantarı", "koygoc": "Köygöçüren Mantarı", "emetika": "Ağulu Kirmit Mantarı", "lepiota": "Ölümcül Pullu Mantar", "kukurt": "Kükürt Öbeği Mantarı", "panter": "Panter Mantarı", "sariya": "Sararan Çayır Mantarı", "sinek": "Sinek Mantarı", "seytan": "Şeytan Bolet", "toptop": "Sarıfoslak Mantarı", "tuylu": "Tüylüsütlüce Mantarı", "yalancik": "Kuzugöbeği Ebesi Mantarı", "zeytin": "Ağulu Mantar"}).forEach(([k,v])=>{if(BY[k])BY[k].n=v});
+
+/* Türkçe adlar ve yenebilirlik FungiLens ile aynı (mantarliyasam.com) */
+const FL_AD={"cayir": "Çayır Mantarı", "sariya": "Sararan Çayır Mantarı", "koygoc": "Köygöçüren Mantarı", "yumurta": "İmparator Mantarı", "sinek": "Sinek Mantarı", "semsiye": "Dedekülahı Mantarı", "lepiota": "Ölümcül Pullu Mantar", "corek": "Hakiki Çörek Mantarı", "seytan": "Şeytan Bolet", "horoz": "Kazayağı Mantarı", "zeytin": "Ağulu Mantar", "kanlica": "Kanlıca Mantarı", "tuylu": "Tüylüsütlüce Mantarı", "kuzu": "Altın Kuzu Göbeği Mantarı", "yalancik": "Kuzugöbeği Ebesi Mantarı", "istiridye": "İstiridye Mantarı", "murekkep": "Pösteki Mantarı", "kukurt": "Kükürt Öbeği Mantarı", "beyazkoy": "Ölüm Meleği Mantarı", "panter": "Panter Mantarı", "perihalka": "Mıhbaşı Mantarı", "beyazhuni": "Fildişi Huni Mantarı", "kurt": "Puf Mantarı", "toptop": "Sarıfoslak Mantarı", "trufl": "Yazlık Siyah Trüf Mantarı", "kirpi": "Beyaz Sığır Dili Mantarı", "borazan": "Borazan Mantarı", "tavuk": "Kükürt Mantarı", "biftek": "Biftek Mantarı", "bal": "Bal Mantarı", "galerina": "Cenaze Çanı Mantarı", "emetika": "Ağulu Kirmit Mantarı", "yesilrus": "Küflü Mantar", "caksir": "Diken Mantarı", "tereyag": "Sünger Mantarı", "kivrik": "Zehirli Pax Mantarı", "kortin": "Öldüren Örümcek Mantarı", "bisporus": "Kültür Mantarı", "sezar": "İmparator Mantarı", "aslan": "Aslan Yelesi Mantarı", "enoki": "Kış Mantarı", "reishi": "Ölümsüzlük Mantarı", "kulak": "Ağaç Kulak Mantarı", "shiitake": "Şitake Mantarı", "grimurekkep": "Mürekkepli Mantar"};
+const FL_ETIKET={"semsiye": "caut", "kuzu": "caut", "murekkep": "caut", "kurt": "caut", "tavuk": "caut", "bal": "caut", "tereyag": "caut", "reishi": "med"};
+Object.entries(FL_AD).forEach(([k,v])=>{if(BY[k])BY[k].n=v});
+Object.entries(FL_ETIKET).forEach(([k,v])=>{if(BY[k])BY[k][v]=1});
+const durum=s=>s.med?'Yenmez (tıbbi)':s.caut?'Dikkatle yenir':s.ed?'Yenir':s.dead?'Ölümcül':'Zehirli';
 const SP2=[...NEW.map(x=>x.id),'kuzu','istiridye','corek','horoz','kanlica','koygoc','sinek','panter','beyazkoy','seytan','yalancik','kukurt','galerina','cayir','semsiye','murekkep','bal','kirpi','yesilrus','tavuk','kurt','trufl','caksir','sariya','lepiota','kivrik','kortin','emetika','zeytin','toptop','tuylu','beyazhuni'];
 FOR.length=0;FOR.push({id:'karma',n:'Karma orman',cost:0,g1:'#4a7a3a',g2:'#2f5528',tr:'#4b3626',sp:SP2});
 
@@ -565,14 +572,14 @@ function hud(){const k=[G.hearts,Math.ceil(G.t),S.coins,G.basket.length].join();
 function bumpBk(c){const b=$('bk');b.classList.remove('bump','shake');void b.offsetWidth;b.classList.add(c)}
 const LOOK={cayir:'sariya',sariya:'cayir',semsiye:'lepiota',lepiota:'semsiye',murekkep:'grimurekkep',grimurekkep:'murekkep',bal:'galerina',galerina:'bal',kirpi:'kortin',kortin:'kirpi',yesilrus:'koygoc',emetika:'sinek',tavuk:'zeytin',zeytin:'horoz',horoz:'zeytin',kurt:'toptop',toptop:'kurt',trufl:'toptop',caksir:'beyazhuni',beyazhuni:'caksir',sezar:'sinek',sinek:'sezar',kuzu:'yalancik',yalancik:'kuzu',kanlica:'tuylu',tuylu:'kanlica',corek:'seytan',seytan:'corek',bisporus:'beyazkoy',beyazkoy:'bisporus',koygoc:'yesilrus',enoki:'galerina',panter:'sezar',kivrik:'kanlica',kukurt:'bal'};
 let GF='all';
-const status=s=>s.ed?['e','Yenir']:s.dead?['d','Ölümcül']:['p','Zehirli'];
+const status=s=>s.ed?['e',durum(s)]:s.dead?['d','Ölümcül']:['p','Zehirli'];
 function guideR(){const q=($('gq').value||'').toLocaleLowerCase('tr');
   const list=SP2.map(i=>BY[i]).filter(s=>(GF==='all'||(GF==='ed')===!!s.ed)&&(!q||(s.n+' '+s.l).toLocaleLowerCase('tr').includes(q))).sort((a,b)=>(b.ed-a.ed)||a.n.localeCompare(b.n,'tr'));
   $('ggrid').innerHTML=list.length?list.map(s=>{const t=status(s);return `<button class="gcard" data-id="${s.id}"><img src="img/${s.id}.webp" alt="" loading="lazy"><b>${s.n}</b><i>${s.l}</i><span class="tag ${t[0]}">${t[1]}</span></button>`}).join(''):'<p class="sub">Bu aramayla eşleşen tür yok.</p>';
   $('ggrid').querySelectorAll('.gcard').forEach(b=>b.onclick=()=>guideDet(b.dataset.id))}
 function guideDet(id){const s=BY[id],t=status(s),wood=s.wood||ONLOG[id]||['tavuk','bal','zeytin','kulak','kukurt','galerina'].includes(id),lk=LOOK[id]&&BY[LOOK[id]];
   $('gdetP').innerHTML=`<img class="hero" src="img/${id}.webp" alt="${s.n}"><h2>${s.n}</h2><p class="lat">${s.l}</p><span class="tag ${t[0]}" style="font-size:15px">${t[1]}</span>
-  <div class="facts"><div><span>Durum</span>${s.ed?'Yenir':s.dead?'Ölümcül zehirli':'Zehirli'}</div><div><span>Yetiştiği yer</span>${wood?'Odun, kütük, ağaç':'Toprak, orman zemini'}</div>
+  <div class="facts"><div><span>Durum</span>${s.ed?durum(s):s.dead?'Ölümcül zehirli':'Zehirli'}</div><div><span>Yetiştiği yer</span>${wood?'Odun, kütük, ağaç':'Toprak, orman zemini'}</div>
   ${s.ed?`<div><span>Oyundaki değeri</span>${s.p} altın</div>`:`<div><span>Oyunda cezası</span>${s.dead?'2 can':'1 can'}</div>`}<div><span>Oyunda</span>${S.album[id]?'Karşılaştın':'Henüz görmedin'}</div></div>
   <p style="margin:0 0 6px">${s.f}</p>${s.hid?`<p style="margin:0"><b>Ayırt edici ipucu:</b> ${s.hid}</p>`:''}
   ${s.ed?'':`<div class="warn">${s.dead?'Ölümcül olabilir. Küçük bir parçası bile ciddi zehirlenme yapar.':'Zehirlidir, yenmez.'}</div>`}
