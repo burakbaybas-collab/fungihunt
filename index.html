@@ -31,7 +31,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .pbtn{left:10px;top:52px;background:#0b160fcc;font-weight:600;min-height:40px;padding:6px 14px}
 .pad{left:12px;bottom:18px;width:168px;height:168px;display:none;position:absolute;z-index:6}
 .playing .pad{display:block}
-.stk{position:absolute;bottom:26px;z-index:6;display:none;pointer-events:none;border-radius:60px;background:#0b160f8c;border:2px solid #ffffff2e;transition:opacity .2s}
+.stk{position:absolute;bottom:26px;z-index:6;display:none;pointer-events:none;border-radius:60px;background:#0b160f38;border:1.5px solid #ffffff1f;opacity:.55;transition:opacity .2s,background .2s}
 .playing .stk{display:block}
 .rot{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:#0b160ff2;font-size:18px;font-weight:600}
 .rot .ph{width:54px;height:92px;border:4px solid #f2a93b;border-radius:12px;animation:rt 1.8s ease-in-out infinite}
@@ -40,11 +40,11 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 @media (orientation:portrait) and (pointer:coarse){.playing .rot{display:flex}}
 @media (orientation:landscape) and (max-height:500px){.hud{padding:6px 12px}.pbtn{top:40px}.stk{bottom:16px}.toast{right:auto;max-width:440px;top:92px}.stk.v{left:28px;height:130px}.stk.h{right:28px;width:140px}.help{bottom:12px}}
 .stk.v{left:22px;width:74px;height:150px}.stk.h{right:22px;width:150px;height:74px}
-.stk .kn{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#f2a93bdd;box-shadow:0 3px 10px #0007}
+.stk .kn{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:#f2a93b8c;box-shadow:0 2px 6px #0004}
 .stk i{position:absolute;color:#fff9;font-style:normal;font-size:15px;line-height:1}
 .stk.v i:first-of-type{left:50%;top:8px;transform:translateX(-50%)}.stk.v i:last-of-type{left:50%;bottom:8px;transform:translateX(-50%)}
 .stk.h i:first-of-type{top:50%;left:10px;transform:translateY(-50%)}.stk.h i:last-of-type{top:50%;right:10px;transform:translateY(-50%)}
-.stk.on{background:#0b160fb8;border-color:#f2a93b88}
+.stk.on{opacity:.85;background:#0b160f66;border-color:#f2a93b66}
 .pad button{position:absolute;width:56px;height:56px;border-radius:16px;background:#0b160fc4;padding:0;display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 3px 8px #0006}
 .pad button.on{background:var(--amber)}.pad button.on path{stroke:#2a1a05}
 .pad svg{width:30px;height:30px}
@@ -302,7 +302,7 @@ const COARSE=matchMedia('(pointer:coarse)').matches,PORT=()=>COARSE&&innerHeight
 function goLand(){if(!COARSE)return;try{const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;
   const lk=()=>{try{const o=screen.orientation;o&&o.lock&&o.lock('landscape').catch(()=>{})}catch(_){}};
   if(rq&&!document.fullscreenElement){const r=rq.call(d,{navigationUI:'hide'});r&&r.then?r.then(lk).catch(lk):lk()}else lk()}catch(_){}}
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?66:54;cam.updateProjectionMatrix()}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?66:40;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);
 
 /* yordamsal dokular */
@@ -501,7 +501,7 @@ const wickerTex=ctex(128,128,(x,w,h)=>{x.fillStyle='#8a6232';x.fillRect(0,0,w,h)
 const ASP={"agac_hus":1.0,"agac_kayin":1.0,"agac_mese":2.0,"agac_cam":1.0,"agac_ladin":1.0,"tokezle":1.0,"zipla":1.0,"bayilma":2.0,"birikinti":2.0,"cali":2.0,"cicek":2.0,"egrelti":2.0,"funda":2.0,"kaya":2.0,"kutuk":2.0,"yaprak":2.0,"yuru1":0.5,"yuru2":0.5,"yuru3":0.5,"yuru4":0.5};const VP={birikinti:1.094,kutuk:1.231,yaprak:1.354};
 const IMT={};function imTex(n){if(!IMT[n]){const t=TLD.load('img/'+n+'.webp');t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;IMT[n]=t}return IMT[n]}
 function bill(n,h,o={}){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:imTex(o.tx||n),transparent:true,alphaTest:.15,color:new THREE.Color(o.tint||SPR_TINT)}));sp.center.set(.5,o.cy||.02);h*=VP[n]||1;sp.scale.set(h*ASP[n],h,1);return sp}
-const PH=1.95;
+const PH=1.95,LS=()=>innerWidth>innerHeight?1.15:1;
 const CHARS=[{id:'',n:'Kerem',d:'Sakallı gezgin'},{id:'k1',n:'Ela',d:'Örgülü saçlı doğa sever'},{id:'k2',n:'Defne',d:'Gözlüklü mantar meraklısı'},{id:'k3',n:'Rıza Bey',d:'Pusulalı tecrübeli kâşif'},{id:'k4',n:'Fatma Nine',d:''},{id:'k5',n:'Hüseyin Dede',d:''},{id:'k6',n:'Zeynep',d:'Büyüteçli küçük kâşif',sc:.78},{id:'k7',n:'Can',d:'Kasketli küçük toplayıcı',sc:.78}];
 CHARS.forEach((c,i)=>c.p='p'+i);
 const CBPOS={k1:{yuru1:[.227,.632],yuru2:[.242,.63],yuru3:[.281,.634],yuru4:[.258,.62],zipla:[.179,.593],tokezle:[.191,.458]},
@@ -514,7 +514,7 @@ const CBPOS={k1:{yuru1:[.227,.632],yuru2:[.242,.63],yuru3:[.281,.634],yuru4:[.25
 const chr=()=>CHARS.find(c=>c.id===S.ch)||CHARS[0];
 const fn=n=>S.ch&&chr().id?S.ch+'_'+n:n;
 function makePlayer(){
-  const P=new THREE.Group(),sp=bill('yuru1',PH*(chr().sc||1),{tint:SPR_TINT,tx:fn('yuru1')});P.add(sp);const shd=blob(.45);P.add(shd);
+  const P=new THREE.Group(),sp=bill('yuru1',PH*(chr().sc||1)*LS(),{tint:SPR_TINT,tx:fn('yuru1')});P.add(sp);const shd=blob(.45);P.add(shd);
   const stars=new THREE.Group();for(let i=0;i<3;i++){const st=new THREE.Mesh(new THREE.OctahedronGeometry(.06),new THREE.MeshBasicMaterial({color:0xffd84a}));st.position.set(Math.cos(i*2.09)*.3,0,Math.sin(i*2.09)*.3);stars.add(st)}stars.position.set(-.35,.95,0);stars.visible=false;P.add(stars);
   const bask=new THREE.Group();for(let i=0;i<3;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,alphaTest:.12}));m.center.set(.5,.12);m.visible=false;m.renderOrder=10;bask.add(m)}P.add(bask);
   P.userData={spr:sp,stars,sh:shd,frame:'yuru1',bask,bk:''};return P;
@@ -526,7 +526,7 @@ function placeBasket(U,ch){const b=U.bask,pos=((CBPOS[S.ch]||BPOS)[U.frame]);
   b.visible=!!pos&&ids.length>0;if(!b.visible)return;
   const sc=U.spr.scale,cy=U.spr.center.y,lx=(pos[0]-.5)*sc.x,ly=(1-pos[1]-cy)*sc.y,rx=Math.cos(ch),rz=Math.sin(ch),bx=-Math.sin(ch),bz=Math.cos(ch),bw=sc.x*.075;
   b.children.forEach((m,i)=>{const n=ids.length,off=(i-(n-1)/2)*bw,s=bw*1.9;m.scale.set(s,s,1);m.position.set(rx*(lx+off)+bx*.12,ly-(i===1?.0:.01),rz*(lx+off)+bz*.12)})}
-function setFrame(U,n,h){if(U.frame!==n){U.spr.material.map=imTex(fn(n));U.spr.material.needsUpdate=true;U.frame=n}h*=chr().sc||1;U.spr.scale.set(h*ASP[n],h,1)}
+function setFrame(U,n,h){if(U.frame!==n){U.spr.material.map=imTex(fn(n));U.spr.material.needsUpdate=true;U.frame=n}h*=(chr().sc||1)*LS();U.spr.scale.set(h*ASP[n],h,1)}
 function animWalk(U,ph,air){const seq=['yuru2','yuru3','yuru4','yuru3'];const n=air?'zipla':seq[((Math.floor(ph/(Math.PI/2))%4)+4)%4];setFrame(U,n,air?1.85:PH);U.spr.center.set(.5,.02);U.spr.material.rotation=0}
 
 
