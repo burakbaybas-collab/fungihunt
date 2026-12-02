@@ -593,6 +593,7 @@ const show=id=>document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('
 function startDay(f){
   au();buildWorld(f);$('lbls').innerHTML='';
   if(player)scene.remove(player);player=makePlayer();scene.add(player);
+  {const gm=new THREE.Mesh(new THREE.RingGeometry(.28,.4,32),new THREE.MeshBasicMaterial({color:new THREE.Color('#f2a93b'),transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));gm.rotation.x=-Math.PI/2;gm.visible=false;gm.renderOrder=2;WORLD.add(gm);window.__gm=gm}
   let r=Math.random();const wx=WX.find(w=>(r-=w[2])<0)||WX[0];
   const sky={gunes:0xbfd6e2,yagmur:0x8796a0,sis:0xc9d3cd}[wx[0]];
   SPR_TINT={gunes:'#ffffff',yagmur:'#b9c1c6',sis:'#dfe3df'}[wx[0]];WORLD.traverse(o=>{if(o.isSprite||o.userData.flat)o.material.color.set(SPR_TINT)});player.traverse(o=>{if(o.isSprite)o.material.color.set(SPR_TINT)});
@@ -600,8 +601,8 @@ function startDay(f){
   sun.intensity=wx[0]==='gunes'?1.6:.55;hemi.intensity=wx[0]==='gunes'?.75:.95;R.toneMappingExposure=wx[0]==='gunes'?1.05:.95;
   pathM.roughness=grassM.roughness=wx[0]==='yagmur'?.45:.92;
   if(rain){scene.remove(rain);rain=null}if(wx[0]==='yagmur'){rain=makeRain();scene.add(rain)}
-  G={f,wx,t:DEFS.T,el:0,hearts:3,basket:[],bonus:0,mist:[],ms:[],px:0,pz:0,h:0,ch:0,stimer:0,tx:0,kx:0,in:{},joy:{x:0,y:0},v:0,stun:0,inv:0,jump:0,slow:0,combo:0,fainted:false,paused:false,over:false,ending:false,hk:'',walk:0,flies:[]};
-  S.plays=(S.plays||0)+1;save();$('help').innerHTML=S.plays<=2?'Sürükle: yukarı ileri, sağa sola dön · toplayıcıya dokun: zıpla':`Hava: ${wx[1]}`;$('help').classList.add('on');setTimeout(()=>$('help').classList.remove('on'),2500);
+  G={f,wx,t:DEFS.T,el:0,hearts:3,basket:[],bonus:0,mist:[],ms:[],px:0,pz:0,h:0,ch:0,stimer:0,goal:null,goalM:window.__gm||null,tx:0,kx:0,in:{},joy:{x:0,y:0},v:0,stun:0,inv:0,jump:0,slow:0,combo:0,fainted:false,paused:false,over:false,ending:false,hk:'',walk:0,flies:[]};
+  S.plays=(S.plays||0)+1;save();$('help').innerHTML=S.plays<=2?'Gitmek istediğin yere dokun · yana sürükle: etrafa bak · toplayıcıya dokun: zıpla':`Hava: ${wx[1]}`;$('help').classList.add('on');setTimeout(()=>$('help').classList.remove('on'),2500);
   $('combo').className='combo';$('pause').classList.remove('on');
   document.getElementById('app').classList.add('playing');show('');hud();ambOn(wx[0]==='yagmur');
   for(let i=0;i<26;i++)spawnNear(4,.6);
@@ -647,7 +648,12 @@ function step(dt){
   const U=player.userData;
   if(G.stun>0){G.stun-=dt;if(G.stun<=0&&!G.ending){G.inv=1.2;player.rotation.set(0,0,0);U.stars.visible=false}}
   {const T=G.jt||{x:0,y:0},a=1-Math.exp(-dt*7);G.joy.x+=(T.x-G.joy.x)*a;G.joy.y+=(T.y-G.joy.y)*a;if(Math.abs(G.joy.x)<.02)G.joy.x=0;if(Math.abs(G.joy.y)<.02)G.joy.y=0}
-  const J=G.joy,iy=(G.in.u?1:0)-(G.in.d?1:0)||J.y;G.kx=(G.in.r?1:0)-(G.in.l?1:0)||J.x;G.v=G.stun>0||G.ending?0:(iy>0?4.6*iy:iy<0?2.8*iy:0)*(G.slow>0?.5:1);
+  let iy=(G.in.u?1:0)-(G.in.d?1:0);G.kx=(G.in.r?1:0)-(G.in.l?1:0);
+  if(iy||G.kx)G.goal=null;
+  if(G.goal&&G.stun<=0&&!G.ending){const dx=G.goal.x-G.px,dz=G.goal.z-G.pz,dist=Math.hypot(dx,dz);
+    if(dist<.35){G.goal=null;$('goalM')&&0}else{const want=Math.atan2(dx,-dz);let dh=((want-G.h+Math.PI*3)%(Math.PI*2))-Math.PI;
+      const tr=Math.min(Math.abs(dh),3.2*dt)*Math.sign(dh);G.h+=tr;iy=Math.abs(dh)<1.1?Math.min(1,.45+dist/3):0}}
+  if(G.goalM){G.goalM.visible=!!G.goal;if(G.goal){G.goalM.position.set(G.goal.x,.03,G.goal.z);const k=1+.15*Math.sin(G.el*7);G.goalM.scale.set(k,k,k)}}G.v=G.stun>0||G.ending?0:(iy>0?4.6*iy:iy<0?2.8*iy:0)*(G.slow>0?.5:1);
   if(G.stun<=0&&!G.ending){G.h+=G.kx*1.1*dt;G.px+=Math.sin(G.h)*G.v*dt;G.pz-=Math.cos(G.h)*G.v*dt;
     for(const t of trees){const dx=G.px-t.position.x,dz=G.pz-t.position.z,dd=Math.hypot(dx,dz);if(dd<.75&&dd>0){G.px=t.position.x+dx/dd*.75;G.pz=t.position.z+dz/dd*.75}}}
   wrapWorld(G.px,G.pz,dt);
@@ -734,20 +740,23 @@ $('bPause').onclick=()=>{if(!G||G.over||G.ending)return;G.paused=true;$('pause')
 $('pGo').onclick=()=>{G.paused=false;last=0;$('pause').classList.remove('on')};
 $('pQuit').onclick=()=>{G.paused=false;G.over=true;ambOff();$('pause').classList.remove('on');document.getElementById('app').classList.remove('playing');menu();show('menu')};
 
-/* ---------- kontrol: parmakla sanal joystick, toplayıcıya dokununca zıpla ---------- */
-{const app=$('app'),joy=$('joy'),knob=$('joyK'),R=60,DZ=.22;let t=null;const PP=new THREE.Vector3();
+/* ---------- kontrol: dokun = oraya yürü, yana sürükle = etrafa bak, toplayıcıya dokun = zıpla ---------- */
+{const app=$('app');let t=null;const PP=new THREE.Vector3(),A=new THREE.Vector3(),B=new THREE.Vector3();
  const onPlayer=(x,y)=>{if(!player)return false;cam.updateMatrixWorld();PP.set(player.position.x,player.position.y+1,player.position.z).project(cam);
    const sx=(PP.x+1)/2*innerWidth,sy=(1-PP.y)/2*innerHeight,h=innerHeight*.17;return Math.abs(x-sx)<h*.45&&Math.abs(y-sy)<h*.75};
- const setJ=(dx,dy)=>{const L=Math.hypot(dx,dy),k=L>R?R/L:1;dx*=k;dy*=k;knob.style.transform=`translate(${dx}px,${dy}px)`;
-   let x=dx/R,y=-dy/R;if(Math.abs(x)<DZ)x=0;if(Math.abs(y)<DZ)y=0;if(Math.abs(x)<Math.abs(y)*.25)x=0;if(Math.abs(y)<Math.abs(x)*.45)y=0;x=Math.sign(x)*x*x;if(G)G.jt={x,y}};
- app.addEventListener('pointerdown',e=>{if(!G||G.over||e.target.closest('button,.scr,.pause,.gdet'))return;
-   t={id:e.pointerId,x:e.clientX,y:e.clientY,t0:performance.now(),moved:false};try{app.setPointerCapture(e.pointerId)}catch(_){}
-   joy.style.left=e.clientX+'px';joy.style.top=e.clientY+'px';knob.style.transform='';});
- app.addEventListener('pointermove',e=>{if(!t||e.pointerId!==t.id)return;const dx=e.clientX-t.x,dy=e.clientY-t.y;
-   if(!t.moved&&Math.hypot(dx,dy)>10){t.moved=true;joy.classList.add('on')}if(t.moved)setJ(dx,dy)});
+ const ground=(x,y)=>{cam.updateMatrixWorld();const nx=x/innerWidth*2-1,ny=-(y/innerHeight*2-1);A.set(nx,ny,-1).unproject(cam);B.set(nx,ny,1).unproject(cam);
+   const dy=B.y-A.y;if(dy>=-1e-4)return null;const k=-A.y/dy;if(k<0)return null;const gx=A.x+(B.x-A.x)*k,gz=A.z+(B.z-A.z)*k;
+   return Math.hypot(gx-G.px,gz-G.pz)>40?null:{x:gx,z:gz}};
+ app.addEventListener('pointerdown',e=>{if(!G||G.over||G.idle||e.target.closest('button,.scr,.pause,.gdet'))return;
+   t={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,t0:performance.now(),moved:false};try{app.setPointerCapture(e.pointerId)}catch(_){}});
+ app.addEventListener('pointermove',e=>{if(!t||e.pointerId!==t.id)return;
+   if(!t.moved&&Math.hypot(e.clientX-t.x,e.clientY-t.y)>12){t.moved=true;G.goal=null}
+   if(t.moved&&G.stun<=0){G.h+=(e.clientX-t.lx)*.006;t.lx=e.clientX}});
  const end=e=>{if(!t||e.pointerId!==t.id)return;
-   if(!t.moved&&performance.now()-t.t0<350&&onPlayer(t.x,t.y)){jump();const r=$('jring');r.style.left=t.x+'px';r.style.top=t.y+'px';r.classList.remove('go');void r.offsetWidth;r.classList.add('go')}
-   t=null;joy.classList.remove('on');if(G)G.jt={x:0,y:0}};
+   if(!t.moved&&performance.now()-t.t0<450){
+     if(onPlayer(t.x,t.y)){jump();const r=$('jring');r.style.left=t.x+'px';r.style.top=t.y+'px';r.classList.remove('go');void r.offsetWidth;r.classList.add('go')}
+     else{const g=ground(t.x,t.y);if(g)G.goal=g}}
+   t=null};
  app.addEventListener('pointerup',end);app.addEventListener('pointercancel',end);
  const KM={ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d',ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r'};
  addEventListener('keydown',e=>{if(!G||!G.in)return;if(KM[e.key]){e.preventDefault();G.in[KM[e.key]]=1}if(e.key===' '){e.preventDefault();jump()}});
