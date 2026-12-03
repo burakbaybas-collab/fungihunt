@@ -113,6 +113,7 @@ h2{font-size:22px;margin:18px 0 10px}
 .forests{display:grid;gap:10px}
 .forest{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:#1f3d2ae6;padding:14px 16px;border-radius:18px;width:100%}
 .forest b{font-size:18px;font-weight:600;display:block}
+.forest .fth{width:84px;height:56px;border-radius:10px;object-fit:cover;flex:none}.forest>span:nth-child(2){flex:1}
 .forest small{color:#a9c1a9;font-size:14px}
 .go{background:var(--amber);color:#2a1a05;border-radius:12px;padding:6px 12px;font-weight:600;white-space:nowrap}
 .lock{background:rgba(255,255,255,.12);border-radius:12px;padding:6px 12px;white-space:nowrap}
@@ -227,10 +228,11 @@ const SP=[
 ];
 const BY=Object.fromEntries(SP.map(s=>[s.id,s]));
 const FOR=[
-{id:'cayir',n:'Çayır ve meşelik',cost:0,g1:'#4a7a3a',g2:'#2f5528',tr:'#4b3626',sp:['cayir','sariya','koygoc','beyazkoy','yumurta','sinek','panter','semsiye','lepiota','murekkep','perihalka','beyazhuni','kurt','toptop']},
-{id:'cam',n:'Çam ormanı',cost:120,g1:'#3a5f36',g2:'#203d24',tr:'#5a3b28',sp:['kanlica','tuylu','horoz','zeytin','kortin','corek','seytan','sinek','tereyag','kivrik','kirpi','emetika','yesilrus']},
-{id:'bahar',n:'İlkbahar ormanı',cost:220,g1:'#5c8a3e',g2:'#36602c',tr:'#3f3328',sp:['kuzu','yalancik','istiridye','kukurt','caksir','cayir','murekkep','koygoc','perihalka','beyazhuni']},
-{id:'yasli',n:'Yaşlı meşe-kayın ormanı',cost:350,g1:'#46643a',g2:'#1e3522',tr:'#3a2a1e',sp:['bal','galerina','kukurt','tavuk','biftek','istiridye','zeytin','trufl','toptop','borazan','kirpi','yesilrus','emetika','panter']}
+{id:'cayir',n:'Sisli sabah çayırı',bg:'misty',tn:['agac_hus','agac_hus','agac_mese','agac_kayin','agac_cam'],pr:{egrelti:3,funda:2,cicek:3,fundalik:2,yaprak:2,kaya:1},cost:0,g1:'#4a7a3a',g2:'#2f5528',tr:'#4b3626',sp:['cayir','sariya','koygoc','beyazkoy','yumurta','sinek','panter','semsiye','lepiota','murekkep','perihalka','beyazhuni','kurt','toptop']},
+{id:'cam',n:'Sık çam ormanı',bg:'pine',gt:'pine',gr:3.6,tn:['agac_cam','agac_ladin','agac_ladin','agac_cam','agac_cam'],pr:{kaya:3,egrelti:1,funda:2,yaprak:1},dense:1.3,cost:120,g1:'#3a5f36',g2:'#203d24',tr:'#5a3b28',sp:['kanlica','tuylu','horoz','zeytin','kortin','corek','seytan','sinek','tereyag','kivrik','kirpi','emetika','yesilrus']},
+{id:'bahar',n:'Yosunlu dere kıyısı',bg:'stream',tn:['agac_hus','agac_kayin','agac_mese','agac_hus'],pr:{egrelti:4,cicek:2,yosunkutuk:2,kaya:3},cost:220,g1:'#5c8a3e',g2:'#36602c',tr:'#3f3328',sp:['kuzu','yalancik','istiridye','kukurt','caksir','cayir','murekkep','koygoc','perihalka','beyazhuni']},
+{id:'yasli',n:'Güneşli yaşlı meşelik',bg:'oak',gt:'oak',gr:5,tn:['agac_mese','agac_mese','agac_kayin'],pr:{yosunkutuk:2,egrelti:2,yaprak:3,kaya:1,cicek:1},cost:350,g1:'#46643a',g2:'#1e3522',tr:'#3a2a1e',sp:['bal','galerina','kukurt','tavuk','biftek','istiridye','zeytin','trufl','toptop','borazan','kirpi','yesilrus','emetika','panter']},
+{id:'guz',n:'Sonbahar ormanı',bg:'autumn',gt:'autumn',gr:4.5,tint:'#f6c48c',tn:['agac_kayin','agac_mese','agac_hus','agac_kayin'],pr:{yaprak:4,kaya:2,yosunkutuk:1,funda:1},cost:500,sp:['bal','kanlica','horoz','trufl','kirpi','borazan','tavuk','biftek','sinek','panter','kortin','galerina','emetika','seytan','yesilrus']}
 ];
 
 
@@ -254,7 +256,12 @@ Object.entries(FL_AD).forEach(([k,v])=>{if(BY[k])BY[k].n=v});
 Object.entries(FL_ETIKET).forEach(([k,v])=>{if(BY[k])BY[k][v]=1});
 const durum=s=>s.med?'Yenmez (tıbbi)':s.caut?'Dikkatle yenir':s.ed?'Yenir':s.dead?'Ölümcül':'Zehirli';
 const SP2=[...NEW.map(x=>x.id),'kuzu','istiridye','corek','horoz','kanlica','koygoc','sinek','panter','beyazkoy','seytan','yalancik','kukurt','galerina','cayir','semsiye','murekkep','bal','kirpi','yesilrus','tavuk','kurt','trufl','caksir','sariya','lepiota','kivrik','kortin','emetika','zeytin','toptop','tuylu','beyazhuni'];
-FOR.length=0;FOR.push({id:'karma',n:'Karma orman',cost:0,g1:'#4a7a3a',g2:'#2f5528',tr:'#4b3626',sp:SP2});
+{const H={cayir:['cayir','bisporus','koygoc','beyazkoy','sinek','semsiye','lepiota','murekkep','sariya','toptop','kurt','beyazhuni','yalancik','panter','kivrik','kuzu'],
+ cam:['kanlica','horoz','corek','sinek','panter','kortin','zeytin','emetika','yesilrus','tuylu','kirpi','seytan','kivrik','galerina','bal'],
+ bahar:['kuzu','yalancik','istiridye','aslan','enoki','kulak','shiitake','reishi','kukurt','caksir','murekkep','galerina','bal','beyazhuni','kurt'],
+ yasli:['sezar','corek','horoz','trufl','tavuk','kukurt','reishi','aslan','seytan','panter','koygoc','beyazkoy','yesilrus','emetika','zeytin','toptop'],
+ guz:['bal','kanlica','horoz','trufl','kirpi','tavuk','sinek','panter','kortin','galerina','emetika','seytan','yesilrus','kulak','istiridye','lepiota']};
+ FOR.forEach(f=>{f.sp=(H[f.id]||SP2).filter(x=>BY[x]);f.cost=0})}
 
 /* ---------- kayıt ---------- */
 const KEY='fungihunt3d';
@@ -498,7 +505,7 @@ function clothTex(col,k){const key='cl'+col+k;return TX[key]||(TX[key]=ctex(256,
   for(let i=0;i<26;i++){const g=x.createRadialGradient(0,0,0,0,0,rr(10,40));const dk=Math.random()<.6;g.addColorStop(0,dk?'rgba(40,30,15,.18)':'rgba(230,220,180,.12)');g.addColorStop(1,'rgba(0,0,0,0)');x.save();x.translate(rr(0,w),rr(0,h));x.fillStyle=g;x.fillRect(-40,-40,80,80);x.restore()}
   if(k)for(let i=0;i<6;i++){x.strokeStyle='rgba(60,40,20,.35)';x.lineWidth=1.5;x.setLineDash([4,3]);x.beginPath();x.moveTo(0,rr(0,h));x.lineTo(w,rr(0,h));x.stroke()}},[1,1]))}
 const wickerTex=ctex(128,128,(x,w,h)=>{x.fillStyle='#8a6232';x.fillRect(0,0,w,h);for(let y=0;y<h;y+=8)for(let i=0;i<w;i+=16){const o=(y/8%2)*8;x.fillStyle='#c4924e';x.beginPath();x.ellipse(i+o+4,y+4,7,3.2,0,0,6.3);x.fill();x.fillStyle='rgba(60,35,10,.5)';x.fillRect(i+o+11,y,2,8)}},[3,1]);
-const ASP={"agac_hus":1.0,"agac_kayin":1.0,"agac_mese":2.0,"agac_cam":1.0,"agac_ladin":1.0,"tokezle":1.0,"zipla":1.0,"bayilma":2.0,"birikinti":2.0,"cali":2.0,"cicek":2.0,"egrelti":2.0,"funda":2.0,"kaya":2.0,"kutuk":2.0,"yaprak":2.0,"yuru1":0.5,"yuru2":0.5,"yuru3":0.5,"yuru4":0.5};const VP={birikinti:1.094,kutuk:1.231,yaprak:1.354};
+const ASP={"agac_hus":1.0,"agac_kayin":1.0,"agac_mese":2.0,"agac_cam":1.0,"agac_ladin":1.0,"tokezle":1.0,"zipla":1.0,"bayilma":2.0,"birikinti":2.0,"cali":2.0,"cicek":2.0,"yosunkutuk":2.0,"fundalik":2.0,"egrelti":2.0,"funda":2.0,"kaya":2.0,"kutuk":2.0,"yaprak":2.0,"yuru1":0.5,"yuru2":0.5,"yuru3":0.5,"yuru4":0.5};const VP={birikinti:1.094,kutuk:1.231,yaprak:1.354};
 const IMT={};function imTex(n){if(!IMT[n]){const t=TLD.load('img/'+n+'.webp');t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;IMT[n]=t}return IMT[n]}
 function bill(n,h,o={}){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:imTex(o.tx||n),transparent:true,alphaTest:.15,color:new THREE.Color(o.tint||SPR_TINT)}));sp.center.set(.5,o.cy||.02);h*=VP[n]||1;sp.scale.set(h*ASP[n],h,1);return sp}
 const PH=1.95,LS=()=>innerWidth>innerHeight?1.15:1;
@@ -560,14 +567,16 @@ function wrap(o,cx,cz){const dx=o.position.x-cx,dz=o.position.z-cz;if(dx>HA)o.po
 let groundM=null;
 function buildWorld(f){
   while(WORLD.children.length){const c=WORLD.children[0];dispose(c);WORLD.remove(c)}trees=[];props=[];gSegs=[];
-  const gtx=TLD.load('img/zemin.webp');gtx.wrapS=gtx.wrapT=THREE.RepeatWrapping;gtx.repeat.set(150/4.5,150/4.5);gtx.encoding=THREE.sRGBEncoding;gtx.anisotropy=ANI;
+  const gr=f.gr||4.5,gtx=TLD.load(f.gt?`img/zemin_${f.gt}.webp`:'img/zemin.webp');gtx.wrapS=gtx.wrapT=THREE.RepeatWrapping;gtx.repeat.set(150/gr,150/gr);WORLD.userData.gr=gr;
+  $('bgd').style.backgroundImage=`url(img/bg_${f.bg||'misty'}.webp)`;gtx.encoding=THREE.sRGBEncoding;gtx.anisotropy=ANI;
   grassM=groundM=new THREE.MeshStandardMaterial({map:gtx,roughness:.95});pathM=grassM;
   const gp=new THREE.Mesh(new THREE.PlaneGeometry(150,150),grassM);gp.rotation.x=-Math.PI/2;gp.receiveShadow=true;gp.userData.ground=1;WORLD.add(gp);WORLD.userData.ground=gp;
-  const TN=['agac_mese','agac_kayin','agac_hus','agac_cam','agac_ladin'];
-  for(let i=0;i<58;i++){let x,z;do{x=rr(-HA,HA);z=rr(-HA,HA)}while(Math.hypot(x,z)<5);
-    const n=TN[i%5],h=rr(6.5,9.5)*(i%5===0?.85:1),t=new THREE.Group();const tc=treeCross(n,h);t.add(tc,blob(h*.22));t.userData.mat=tc.userData.mat;t.position.set(x,0,z);WORLD.add(t);trees.push(t)}
-  const PR=['egrelti','funda','kaya','cicek','yaprak'];
-  for(let i=0;i<170;i++){const n=PR[i%5],h={egrelti:rr(.7,1.1),funda:rr(.8,1.3),kaya:rr(.4,.8),cicek:rr(.35,.6),yaprak:rr(.18,.3)}[n],o=new THREE.Group();o.add(crossBill(n,h));
+  const TN=f.tn||['agac_mese','agac_kayin','agac_hus','agac_cam','agac_ladin'],NT=Math.round(58*(f.dense||1));
+  for(let i=0;i<NT;i++){let x,z;do{x=rr(-HA,HA);z=rr(-HA,HA)}while(Math.hypot(x,z)<5);
+    const n=TN[i%TN.length],h=rr(6.5,9.5)*(n==='agac_mese'?.85:1),t=new THREE.Group();const tc=treeCross(n,h);if(f.tint)tc.userData.mat.color.set(f.tint);t.add(tc,blob(h*.22));t.userData.mat=tc.userData.mat;t.position.set(x,0,z);WORLD.add(t);trees.push(t)}
+  const PW=f.pr||{egrelti:1,funda:1,kaya:1,cicek:1,yaprak:1},PR=[];for(const k in PW)for(let j=0;j<PW[k];j++)PR.push(k);
+  for(let i=0;i<170;i++){const n=PR[i%PR.length],h={egrelti:rr(.7,1.1),funda:rr(.8,1.3),kaya:rr(.4,.8),cicek:rr(.35,.6),yaprak:rr(.18,.3),yosunkutuk:rr(.9,1.3),fundalik:rr(.6,.95)}[n],o=new THREE.Group();
+    o.add(n==='yosunkutuk'||n==='fundalik'?crossOf(imTex(n),h*ASP[n],h,.03,2):crossBill(n,h));if(f.tint&&n!=='kaya')o.children[0].userData.mat.color.set(f.tint);
     o.position.set(rr(-HA,HA),0,rr(-HA,HA));WORLD.add(o);props.push(o)}
 }
 const mistTex=ctex(256,128,(x,w,h)=>{x.clearRect(0,0,w,h);for(let i=0;i<70;i++){const cx=rr(30,w-30),cy=rr(h*.3,h*.8),r=rr(14,40);const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,`rgba(255,255,255,${rr(.16,.34)})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)}
@@ -581,7 +590,7 @@ function makeMist(level){
     const w=rr(7,14);m.scale.set(w,w*rr(.25,.4),1);m.center.set(.5,.35);m.position.set(rr(-HA,HA),rr(.1,level==='sis'?1.6:.7),rr(-HA,HA));m.userData.v=rr(-.35,.35);m.renderOrder=5;scene.add(m);mists.push(m)}
 }
 function wrapWorld(cx,cz,dt){
-  const gp=WORLD.userData.ground;if(gp){gp.position.set(cx,0,cz);groundM.map.offset.set(cx/4.5,-cz/4.5)}
+  const gp=WORLD.userData.ground;if(gp){gp.position.set(cx,0,cz);groundM.map.offset.set(cx/(WORLD.userData.gr||4.5),-cz/(WORLD.userData.gr||4.5))}
   const ax=cam.position.x,az=cam.position.z,bx=cx-ax,bz=cz-az,L2=bx*bx+bz*bz||1;
   for(const t of trees){wrap(t,cx,cz);const px=t.position.x-ax,pz=t.position.z-az,u=Math.max(0,Math.min(1,(px*bx+pz*bz)/L2)),dd=Math.hypot(px-bx*u,pz-bz*u);
     const mt=t.userData.mat,fade=(dd<1.8&&u<.82)||Math.hypot(px,pz)<4?.3:1;if(mt){const o=mt.opacity+(fade-mt.opacity)*.15;mt.opacity=o;mt.depthWrite=o>.9;mt.alphaTest=o>.9?.3:.05;t.userData.op=o}}for(const o of props)wrap(o,cx,cz);
@@ -768,7 +777,7 @@ function endDay(poisoned){
 function menu(){
   $('mcoins').innerHTML=coinI+S.coins;
   $('chars').innerHTML=CHARS.map(c=>`<button class="chr${c.id===chr().id?' on':''}" data-c="${c.id}"><img src="img/${c.p}.webp" alt=""><b>${c.n}</b>${c.d?`<small>${c.d}</small>`:''}</button>`).join('');
-  $('forests').innerHTML=FOR.map(f=>`<button class="forest" data-f="${f.id}"><span><b>${f.n}</b><small>${f.sp.length} tür · ${f.sp.filter(x=>S.album[x]).length} tanındı${S.rec[f.id]?` · Rekor ${S.rec[f.id]}`:''}</small></span>${S.forests[f.id]||!f.cost?'<span class="go">Topla</span>':`<span class="lock">${f.cost} altınla aç</span>`}</button>`).join('');
+  $('forests').innerHTML=FOR.map(f=>`<button class="forest" data-f="${f.id}"><img class="fth" src="img/th_${f.bg}.webp" alt=""><span><b>${f.n}</b><small>${f.sp.length} tür · ${f.sp.filter(x=>S.album[x]).length} tanındı${S.rec[f.id]?` · Rekor ${S.rec[f.id]}`:''}</small></span>${S.forests[f.id]||!f.cost?'<span class="go">Topla</span>':`<span class="lock">${f.cost} altınla aç</span>`}</button>`).join('');
   document.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(+!!S[sg.dataset.k])===b.dataset.v)));
 }
 $('chars').addEventListener('click',e=>{const b=e.target.closest('.chr');if(!b)return;S.ch=b.dataset.c;save();
