@@ -565,7 +565,7 @@ function treeCross(n,h){const w=h*ASP[n],geo=new THREE.PlaneGeometry(w,h);geo.tr
   const g=new THREE.Group(),r0=Math.random()*Math.PI;for(let i=0;i<3;i++){const p=new THREE.Mesh(geo,m);p.rotation.y=r0+i*Math.PI/3;p.userData.flat=1;g.add(p)}g.userData.mat=m;return g}
 function wrap(o,cx,cz){const dx=o.position.x-cx,dz=o.position.z-cz;if(dx>HA)o.position.x-=AREA;else if(dx<-HA)o.position.x+=AREA;if(dz>HA)o.position.z-=AREA;else if(dz<-HA)o.position.z+=AREA}
 let groundM=null;
-let BGK=null;const BGFOG={"misty": "#d7dac5", "pine": "#305053", "stream": "#779b95", "autumn": "#e0bf9f"};
+let BGK=null;const BGFOG={"autumn": "#e0bf9f"};
 function buildWorld(f){
   while(WORLD.children.length){const c=WORLD.children[0];dispose(c);WORLD.remove(c)}trees=[];props=[];gSegs=[];
   BGK=BGFOG[f.bg]?f.bg:null;$('bgd').style.backgroundImage=BGK?`url(img/bg_${BGK}.webp)`:'';
