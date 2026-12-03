@@ -567,8 +567,7 @@ function wrap(o,cx,cz){const dx=o.position.x-cx,dz=o.position.z-cz;if(dx>HA)o.po
 let groundM=null;
 function buildWorld(f){
   while(WORLD.children.length){const c=WORLD.children[0];dispose(c);WORLD.remove(c)}trees=[];props=[];gSegs=[];
-  const gr=f.gr||4.5,gtx=TLD.load(f.gt?`img/zemin_${f.gt}.webp`:'img/zemin.webp');gtx.wrapS=gtx.wrapT=THREE.RepeatWrapping;gtx.repeat.set(150/gr,150/gr);WORLD.userData.gr=gr;
-  $('bgd').style.backgroundImage=`url(img/bg_${f.bg||'misty'}.webp)`;gtx.encoding=THREE.sRGBEncoding;gtx.anisotropy=ANI;
+  const gr=f.gr||4.5,gtx=TLD.load(f.gt?`img/zemin_${f.gt}.webp`:'img/zemin.webp');gtx.wrapS=gtx.wrapT=THREE.RepeatWrapping;gtx.repeat.set(150/gr,150/gr);WORLD.userData.gr=gr;gtx.encoding=THREE.sRGBEncoding;gtx.anisotropy=ANI;
   grassM=groundM=new THREE.MeshStandardMaterial({map:gtx,roughness:.95});pathM=grassM;
   const gp=new THREE.Mesh(new THREE.PlaneGeometry(150,150),grassM);gp.rotation.x=-Math.PI/2;gp.receiveShadow=true;gp.userData.ground=1;WORLD.add(gp);WORLD.userData.ground=gp;
   const TN=f.tn||['agac_mese','agac_kayin','agac_hus','agac_cam','agac_ladin'],NT=Math.round(58*(f.dense||1));
@@ -593,7 +592,7 @@ function wrapWorld(cx,cz,dt){
   const gp=WORLD.userData.ground;if(gp){gp.position.set(cx,0,cz);groundM.map.offset.set(cx/(WORLD.userData.gr||4.5),-cz/(WORLD.userData.gr||4.5))}
   const ax=cam.position.x,az=cam.position.z,bx=cx-ax,bz=cz-az,L2=bx*bx+bz*bz||1;
   for(const t of trees){wrap(t,cx,cz);const px=t.position.x-ax,pz=t.position.z-az,u=Math.max(0,Math.min(1,(px*bx+pz*bz)/L2)),dd=Math.hypot(px-bx*u,pz-bz*u);
-    const mt=t.userData.mat,fade=(dd<1.8&&u<.82)||Math.hypot(px,pz)<4?.3:1;if(mt){const o=mt.opacity+(fade-mt.opacity)*.15;mt.opacity=o;mt.depthWrite=o>.9;mt.alphaTest=o>.9?.3:.05;t.userData.op=o}}for(const o of props)wrap(o,cx,cz);
+    const mt=t.userData.mat,fade=(dd<1.8&&u<.82)||Math.hypot(px,pz)<4?.3:1;if(mt){const o=mt.opacity+(fade-mt.opacity)*.15;mt.opacity=o;mt.depthWrite=o>.9;mt.alphaTest=o>.9?.3:.22;t.userData.op=o}}for(const o of props)wrap(o,cx,cz);
   for(const m of mists){m.position.x+=m.userData.v*dt;wrap(m,cx,cz)}
 }
 function scrollWorld(){}
