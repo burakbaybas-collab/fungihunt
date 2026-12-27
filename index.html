@@ -507,7 +507,7 @@ const ASP={"agac_hus":1.0,"agac_kayin":1.0,"agac_mese":2.0,"agac_cam":1.0,"agac_
 const IMT={};function imTex(n){if(!IMT[n]){const t=TLD.load('img/'+n+'.webp');t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;IMT[n]=t}return IMT[n]}
 function bill(n,h,o={}){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:imTex(o.tx||n),transparent:true,alphaTest:.15,color:new THREE.Color(o.tint||SPR_TINT)}));sp.center.set(.5,o.cy||.02);h*=VP[n]||1;sp.scale.set(h*ASP[n],h,1);return sp}
 const PH=1.95,LS=()=>innerWidth>innerHeight?1.15:1;
-const CHARS=[{id:'',n:'Burak',d:'Sakallı gezgin'},{id:'k1',n:'Leyla',d:'Örgülü saçlı doğa sever'},{id:'k2',n:'Defne',d:'Gözlüklü mantar meraklısı'},{id:'k3',n:'Rıza Bey',d:'Pusulalı tecrübeli kâşif'},{id:'k4',n:'Ruşen Nine',d:''},{id:'k5',n:'Hayati Dede',d:''},{id:'k6',n:'Rüya',d:'Büyüteçli küçük kâşif',sc:.78},{id:'k7',n:'Can',d:'Kasketli küçük toplayıcı',sc:.78}];
+const CHARS=[{id:'',n:'Burak',d:'Sakallı gezgin'},{id:'k1',n:'Leyla',d:'Örgülü saçlı doğa sever'},{id:'k2',n:'Defne',d:'Gözlüklü mantar meraklısı'},{id:'k3',n:'Rıza Bey',d:'Pusulalı tecrübeli kâşif'},{id:'k4',n:'Ruşen Hanım',d:''},{id:'k5',n:'Hayati Bey',d:''},{id:'k6',n:'Rüya',d:'Büyüteçli küçük kâşif',sc:.78},{id:'k7',n:'Can',d:'Kasketli küçük toplayıcı',sc:.78}];
 CHARS.forEach((c,i)=>c.p='p'+i);
 const CBPOS={k1:{yuru1:[.227,.632],yuru2:[.242,.63],yuru3:[.281,.634],yuru4:[.258,.62],zipla:[.179,.593],tokezle:[.191,.458]},
  k2:{yuru1:[.215,.628],yuru2:[.223,.618],yuru3:[.213,.622],yuru4:[.201,.612],zipla:[.217,.591],tokezle:[.167,.435]},
