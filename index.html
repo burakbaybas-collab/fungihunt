@@ -39,7 +39,6 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .rot .ph{width:54px;height:92px;border:4px solid #f2a93b;border-radius:12px;animation:rt 1.8s ease-in-out infinite}
 @keyframes rt{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
 .rot small{font-weight:400;color:#b9cdb9;font-size:14px}
-@media (orientation:portrait) and (pointer:coarse){.playing .rot{display:flex}}
 @media (orientation:landscape) and (max-height:500px){.hud{padding:6px 12px}.pbtn{top:40px}.stk{bottom:16px}.toast{right:auto;max-width:440px;top:92px}.stk.v{left:28px;height:130px}.stk.h{right:28px;width:140px}.help{bottom:12px}}
 .stk.v{left:22px;width:74px;height:150px}.stk.h{right:22px;width:150px;height:74px}
 .stk .kn{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:#f2a93b8c;box-shadow:0 2px 6px #0004}
@@ -144,7 +143,6 @@ h2{font-size:22px;margin:18px 0 10px}
   <button class="ui pbtn" id="bPause">Duraklat</button>
   <div class="ui bk" id="bk"><img src="img/sepet.webp" alt="" width="70" height="70"><b id="bkN">0/40</b></div>
   <div class="jring" id="jring"></div>
-  <div class="rot" id="rot"><div class="ph"></div>Telefonu yan çevirin<small>Oyun yatay ekranda oynanır</small></div>
   <div class="joy" id="joy"><div class="kn"></div></div>
   <div class="lbls" id="lbls"></div>
   <div class="toast" id="toast"></div>
@@ -307,7 +305,7 @@ const COARSE=matchMedia('(pointer:coarse)').matches,PORT=()=>COARSE&&innerHeight
 function goLand(){if(!COARSE)return;try{const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;
   const lk=()=>{try{const o=screen.orientation;o&&o.lock&&o.lock('landscape').catch(()=>{})}catch(_){}};
   if(rq&&!document.fullscreenElement){const r=rq.call(d,{navigationUI:'hide'});r&&r.then?r.then(lk).catch(lk):lk()}else lk()}catch(_){}}
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?66:40;cam.updateProjectionMatrix()}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?80:40;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);
 
 /* yordamsal dokular */
@@ -637,7 +635,7 @@ function guideDet(id){const s=BY[id],t=status(s),wood=s.wood||ONLOG[id]||['tavuk
 $('gdet').addEventListener('click',e=>{if(e.target.id==='gdet')$('gdet').classList.remove('on')});
 const show=id=>document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));
 
-function startDay(f){goLand();
+function startDay(f){
   au();buildWorld(f);$('lbls').innerHTML='';
   if(player)scene.remove(player);player=makePlayer();scene.add(player);
   {const gm=new THREE.Mesh(new THREE.RingGeometry(.28,.4,32),new THREE.MeshBasicMaterial({color:new THREE.Color('#f2a93b'),transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));gm.rotation.x=-Math.PI/2;gm.visible=false;gm.renderOrder=2;WORLD.add(gm);window.__gm=gm}
@@ -671,7 +669,7 @@ function spawnNear(minR,ahead){
 function loop(ts){
   raf=requestAnimationFrame(loop);
   const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
-  if(G&&!G.paused&&!G.over&&!G.idle&&PORT())last=0;else if(G&&!G.paused&&!G.over)step(dt);
+  if(G&&!G.paused&&!G.over)step(dt);
   if(G)updateCam(dt);
   if(G&&G.ms&&!G.over)labels();
   R.render(scene,cam);
@@ -685,7 +683,7 @@ function labels(){
     m.lb.style.opacity=op.toFixed(2);m.lb.style.zIndex=Math.round(200-d*5);m.lb.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(2)})`}
 }
 function updateCam(dt){let dh=G.h-G.ch;G.ch+=dh*(1-Math.exp(-dt*6));const fx=Math.sin(G.ch),fz=-Math.cos(G.ch);
-  cam.position.set(G.px-fx*6.2,3.1,G.pz-fz*6.2);cam.lookAt(G.px+fx*7,1.1,G.pz+fz*7);
+  cam.position.set(G.px-fx*6.6,3.4,G.pz-fz*6.6);cam.lookAt(G.px+fx*7,1.1,G.pz+fz*7);
   sun.position.set(G.px+6,14,G.pz+6);sun.target.position.set(G.px,0,G.pz-4);
   const bw=innerHeight*1.78;$('bgd').style.backgroundPosition=`${(-(G.ch/(Math.PI*2))*bw*2).toFixed(1)}px 42%`}
 function step(dt){
